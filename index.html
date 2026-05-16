@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard SAC — Financiamento Imobiliário</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f0f4f8;--card:#fff;--navy:#1e3a5f;
+  --blue:#2563eb;--blue-lt:#dbeafe;
+  --green:#15803d;--green-lt:#dcfce7;
+  --purple:#7c3aed;--purple-lt:#ede9fe;
+  --gold:#b45309;--gold-lt:#fef3c7;
+  --red:#dc2626;--red-lt:#fee2e2;
+  --muted:#64748b;--border:#e2e8f0;--text:#0f172a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+.wrap{max-width:1340px;margin:0 auto;padding:24px 20px;}
+
+/* Header */
+.header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:22px 28px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;box-shadow:0 4px 20px rgba(37,99,235,.3);flex-wrap:wrap;gap:14px;}
+.header h1{font-size:20px;font-weight:800;}
+.header p{font-size:13px;opacity:.7;margin-top:3px;}
+.hbs{display:flex;gap:10px;flex-wrap:wrap;}
+.hb{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 16px;text-align:center;min-width:110px;}
+.hb .v{font-size:18px;font-weight:800;}
+.hb .l{font-size:11px;opacity:.7;}
+
+/* Section title */
+.sec{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:14px;}
+
+/* Balance cards */
+.bal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px;}
+.bc{background:var(--card);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.bc h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
+.bc.a h3{color:var(--green);}
+.bc.d h3{color:var(--red);}
+.bc.e h3{color:var(--navy);}
+.br{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.br:last-child{border:none;font-weight:700;padding-top:8px;}
+.br .v.g{color:var(--green);}
+.br .v.r{color:var(--red);}
+.br .v.a{color:var(--gold);}
+
+/* Decision cards */
+.dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:26px;}
+.dec{border-radius:14px;padding:22px;position:relative;}
+.dec.mantém{background:var(--blue-lt);border:2px solid #93c5fd;}
+.dec.entra{background:var(--green-lt);border:2px solid #86efac;}
+.dec h3{font-size:14px;font-weight:800;margin-bottom:6px;}
+.dec.mantém h3{color:var(--blue);}
+.dec.entra h3{color:var(--green);}
+.dec .sub{font-size:12px;color:var(--muted);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(0,0,0,.07);}
+.drow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px;}
+.drow:last-child{border:none;}
+.drow .k{color:var(--muted);}
+.drow .v{font-weight:700;}
+.drow .v.g{color:var(--green);}
+.drow .v.r{color:var(--red);}
+.drow .v.b{color:var(--blue);}
+.drow .v.gold{color:var(--gold);}
+.dec-tag{position:absolute;top:-10px;right:14px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;}
+.dec.entra .dec-tag{background:var(--green);color:#fff;}
+
+/* Condition boxes */
+.cond-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:26px;}
+.cond{border-radius:12px;padding:18px 20px;}
+.cond.yes{background:var(--green-lt);border:1px solid #86efac;}
+.cond.no {background:var(--red-lt);  border:1px solid #fca5a5;}
+.cond h4{font-size:14px;font-weight:800;margin-bottom:8px;}
+.cond.yes h4{color:var(--green);}
+.cond.no  h4{color:var(--red);}
+.cond p{font-size:13px;color:var(--muted);line-height:1.7;}
+.cond p strong{color:var(--text);}
+
+/* Chart section */
+.charts{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:26px;}
+.cc{background:var(--card);border-radius:12px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.cc-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.cc h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.rate-btns{display:flex;gap:6px;}
+.rbtn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:12px;font-weight:600;}
+.rbtn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.cw{position:relative;height:280px;}
+
+/* Insight box */
+.insight{background:var(--gold-lt);border:1px solid #fcd34d;border-radius:12px;padding:18px 22px;margin-bottom:26px;}
+.insight h3{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:8px;}
+.insight p{font-size:13px;color:var(--text);line-height:1.75;}
+.insight p strong{color:var(--navy);}
+.insight p b{color:var(--red);}
+.kpi-row{display:flex;gap:16px;margin:14px 0;flex-wrap:wrap;}
+.kpi{background:#fff;border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:120px;}
+.kpi .l{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.kpi .v{font-size:18px;font-weight:800;}
+.kpi .v.g{color:var(--green);}
+.kpi .v.r{color:var(--red);}
+.kpi .v.gold{color:var(--gold);}
+
+/* SAC Table */
+.tbl-wrap{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.tbl-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.tbl-top h2{font-size:14px;font-weight:700;}
+.ctrl{display:flex;gap:8px;align-items:center;}
+.pg{font-size:12px;color:var(--muted);}
+.btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:13px;font-weight:500;}
+.btn:hover{background:var(--bg);}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--bg);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:9px 14px;text-align:right;border-bottom:2px solid var(--border);}
+thead th:first-child{text-align:center;width:50px;}
+thead th:nth-child(2){text-align:left;}
+tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:#f8fafc;}
+tbody tr.isc{background:var(--blue-lt);}
+tbody tr.isp{background:var(--green-lt);}
+tbody tr.isu{background:#fff7ed;}
+td{padding:9px 14px;text-align:right;font-size:13px;}
+td:first-child{text-align:center;color:var(--muted);font-weight:700;font-size:12px;}
+td:nth-child(2){text-align:left;color:var(--muted);}
+td.bold{font-weight:700;}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;}
+.badge.g{background:var(--green-lt);color:var(--green);}
+.badge.b{background:var(--blue-lt); color:var(--blue);}
+.badge.y{background:var(--gold-lt); color:var(--gold);}
+.badge.m{background:var(--border);  color:var(--muted);}
+.pl{font-size:11px;color:var(--blue);cursor:pointer;text-decoration:underline;margin-left:4px;}
+
+/* Modal */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;}
+.ov.open{display:flex;}
+.modal{background:var(--card);border-radius:14px;padding:26px 28px;width:370px;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.modal h3{font-size:16px;font-weight:800;margin-bottom:5px;}
+.modal .sub{font-size:13px;color:var(--muted);margin-bottom:18px;}
+.modal label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;}
+.modal input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:15px;margin-bottom:16px;outline:none;}
+.modal input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.mbtns{display:flex;gap:10px;justify-content:flex-end;}
+.btn-del{background:var(--red);color:#fff;border-color:var(--red);font-weight:600;}
+.btn-sv{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600;}
+
+/* Opportunity cost table */
+.oc-note{background:var(--blue-lt);border-left:4px solid var(--blue);padding:12px 18px;border-radius:0 10px 10px 0;font-size:13px;color:var(--navy);margin-bottom:16px;line-height:1.7;}
+.ctbl{width:100%;border-collapse:collapse;}
+.ctbl td{padding:8px 12px;text-align:right;font-size:13px;border-bottom:1px solid var(--border);}
+.ctbl td.ylbl{text-align:center;font-weight:700;color:var(--navy);font-size:13px;white-space:nowrap;}
+.ctbl tr.milestone{background:#f0fdf4;font-weight:700;}
+.ctbl tr.final{background:var(--bg);font-weight:800;border-top:2px solid var(--border);}
+.ctbl thead th{padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;text-align:right;border-bottom:1px solid var(--border);}
+.ctbl thead th.ylbl{text-align:center;}
+.grp-a{background:#dbeafe;color:#1e40af;}
+.grp-b{background:#fef9c3;color:#92400e;}
+.grp-br{background:#dcfce7;color:#15803d;}
+.tbl-scroll{overflow-x:auto;}
+
+@media(max-width:900px){
+  .bal{grid-template-columns:1fr;}
+  .dec-grid{grid-template-columns:1fr;}
+  .cond-row{grid-template-columns:1fr;}
+  .charts{grid-template-columns:1fr;}
+  .header{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <h1>Dashboard SAC — Financiamento Imobiliário</h1>
+    <p>Victoria &nbsp;·&nbsp; Principal R$ 967.263,75 &nbsp;·&nbsp; 12,70% a.a. &nbsp;·&nbsp; Início 06/2026</p>
+  </div>
+  <div class="hbs">
+    <div class="hb"><div class="v" style="color:#86efac">R$ 700K</div><div class="l">Patrimônio Investido</div></div>
+    <div class="hb"><div class="v" style="color:#fca5a5">R$ 967K</div><div class="l">Dívida</div></div>
+    <div class="hb"><div class="v" style="color:#fcd34d">–R$ 267K</div><div class="l">Patrimônio Líquido</div></div>
+  </div>
+</div>
+
+<!-- Balance Sheet -->
+<div class="sec">Situação Patrimonial Atual</div>
+<div class="bal">
+  <div class="bc a"><h3>Ativos</h3>
+    <div class="br"><span>Investimentos (CDI ~8,87% líq.)</span><span class="v g">R$ 700.000</span></div>
+    <div class="br"><span>Imóvel (valor financiado)</span><span class="v">R$ 967.264</span></div>
+    <div class="br"><span>Total de Ativos</span><span class="v g">R$ 1.667.264</span></div>
+  </div>
+  <div class="bc d"><h3>Passivos</h3>
+    <div class="br"><span>Financiamento SAC (12,70% a.a.)</span><span class="v r">R$ 967.264</span></div>
+    <div class="br"><span>Custo total (30 anos SAC)</span><span class="v r">R$ 2.815.020</span></div>
+    <div class="br"><span>Total de Passivos</span><span class="v r">R$ 967.264</span></div>
+  </div>
+  <div class="bc e"><h3>Patrimônio Líquido</h3>
+    <div class="br"><span>Investimentos</span><span class="v g">+R$ 700.000</span></div>
+    <div class="br"><span>Dívida</span><span class="v r">–R$ 967.264</span></div>
+    <div class="br"><span>Patrimônio Líquido</span><span class="v a">–R$ 267.264</span></div>
+  </div>
+</div>
+
+<!-- Decision -->
+<div class="sec">Vale dar entrada ou manter aplicado?</div>
+<div class="dec-grid">
+  <div class="dec mantém">
+    <h3>Opção A — Manter R$ 700K Aplicado + Dobrar Parcela</h3>
+    <p class="sub">Não toca nos investimentos. Paga parcela dupla (R$15.611/mês) do próprio salário. Investimento fica compondo sozinho.</p>
+    <div class="drow"><span class="k">Reserva investida</span><span class="v b">R$ 700.000 (intacta)</span></div>
+    <div class="drow"><span class="k">1ª parcela (do salário)</span><span class="v r">R$ 15.610,56</span></div>
+    <div class="drow"><span class="k">Última parcela (mês 180)</span><span class="v">R$ 5.430,56</span></div>
+    <div class="drow"><span class="k">Prazo</span><span class="v">15 anos (180 meses)</span></div>
+    <div class="drow"><span class="k">Total juros pagos</span><span class="v r">R$ 926.437</span></div>
+    <div class="drow"><span class="k">Patrimônio líquido Ano 15</span><span class="v b">R$ 2.505.000</span></div>
+    <div class="drow"><span class="k">Patrimônio líquido Ano 30</span><span class="v b">R$ 8.961.000</span></div>
+    <div class="drow"><span class="k">Risco</span><span class="v">Parcela alta (R$15K+) por 15 anos</span></div>
+  </div>
+  <div class="dec entra">
+    <div class="dec-tag">✅ Recomendado</div>
+    <h3>Opção B — Dar Entrada R$ 500K + Dobrar + Reinvestir</h3>
+    <p class="sub">Usa R$500K do patrimônio. Parcela cai para R$7.541. O dinheiro economizado todo mês (~R$8K) é reinvestido sistematicamente.</p>
+    <div class="drow"><span class="k">Entrada dada</span><span class="v g">R$ 500.000</span></div>
+    <div class="drow"><span class="k">Reserva mantida</span><span class="v g">R$ 200.000</span></div>
+    <div class="drow"><span class="k">1ª parcela (do salário)</span><span class="v g">R$ 7.541,12</span></div>
+    <div class="drow"><span class="k">Última parcela (mês 180)</span><span class="v g">R$ 2.623,38</span></div>
+    <div class="drow"><span class="k">Prazo</span><span class="v g">15 anos (180 meses)</span></div>
+    <div class="drow"><span class="k">Total juros pagos</span><span class="v g">R$ 447.541</span></div>
+    <div class="drow"><span class="k">Patrimônio líquido Ano 15 (c/ reinvest)</span><span class="v g">R$ 2.887.000</span></div>
+    <div class="drow"><span class="k">Patrimônio líquido Ano 30 (c/ reinvest)</span><span class="v gold">R$ 10.328.000</span></div>
+    <div class="drow"><span class="k">Condição</span><span class="v g">Reinvestir ~R$8K/mês sistematicamente</span></div>
+  </div>
+</div>
+
+<!-- Insight Box -->
+<div class="insight">
+  <h3>A Descoberta Contra-Intuitiva</h3>
+  <div class="kpi-row">
+    <div class="kpi"><div class="l">Patrimônio Ano 15 — Opção A</div><div class="v b">R$ 2,5M</div></div>
+    <div class="kpi"><div class="l">Patrimônio Ano 15 — Opção B</div><div class="v g">R$ 2,9M</div></div>
+    <div class="kpi"><div class="l">Patrimônio Ano 30 — Opção A</div><div class="v b">R$ 8,96M</div></div>
+    <div class="kpi"><div class="l">Patrimônio Ano 30 — Opção B ✅</div><div class="v gold">R$ 10,33M</div></div>
+    <div class="kpi"><div class="l">Vantagem Opção B (Ano 30)</div><div class="v gold">+R$ 1,37M</div></div>
+  </div>
+  <p>
+    Mesmo o financiamento custando <strong>12,70% a.a.</strong> e os investimentos rendendo apenas <strong>~8,87% líquido</strong>, a Opção B (dar entrada R$500K + dobrar + reinvestir economias) gera <strong>R$10,33M vs R$8,96M</strong> da Opção A ao final de 30 anos. Por quê? Porque a <strong>parcela mensal que você economiza (~R$8K no início)</strong> vai sendo reinvestida todo mês. Ao longo de 15 anos, essas contribuições mensais compõem e superam o ganho de manter os R$500K aplicados integralmente.
+    <br><br>
+    <b>Porém: a Opção B só vence se você realmente reinvestir o que economiza — e não gastar o dinheiro liberado pela parcela menor.</b> Se a disciplina for incerta, a Opção A é mais segura: o dinheiro fica preso no investimento automaticamente.
+  </p>
+</div>
+
+<!-- Conditions -->
+<div class="cond-row">
+  <div class="cond yes">
+    <h4>✅ Escolha a Opção B — Dar Entrada R$500K</h4>
+    <p>Se você consegue se comprometer a <strong>reinvestir todo mês</strong> a diferença de parcela (~R$8K inicialmente, reduzindo para ~R$3K no mês 180) em algum investimento. Pode ser CDB, Tesouro, fundos. O canal importa menos que a consistência. Ao fim de 30 anos, terá R$10,33M — R$1,37M a mais que a Opção A.</p>
+  </div>
+  <div class="cond no">
+    <h4>🔵 Escolha a Opção A — Manter os R$700K Aplicados</h4>
+    <p>Se você tem dúvida sobre <strong>reinvestir consistentemente</strong> por 15 anos, ou se a parcela de R$15.611/mês não é confortável para sua renda. O investimento de R$700K fica compondo sozinho sem precisar de ação mensal, chegando a R$8,96M em 30 anos com zero disciplina adicional.</p>
+  </div>
+</div>
+
+<!-- Opportunity cost table -->
+<div class="sec">Custo de Oportunidade — Evolução Ano a Ano do Patrimônio</div>
+<p class="oc-note">
+  A análise abaixo mostra como cada real evolui ao longo do tempo. <strong>Patrimônio Investido</strong> = quanto o dinheiro aplicado rende. <strong>Saldo Devedor</strong> = quanto ainda deve ao banco. <strong>Patrimônio Líquido</strong> = investido − dívida.<br>
+  <strong>Opção A:</strong> R$700K fica intacto no investimento. &nbsp;|&nbsp;
+  <strong>Opção B:</strong> R$500K vira entrada, sobram R$200K aplicados. &nbsp;|&nbsp;
+  <strong>Opção B+Reinvest:</strong> além dos R$200K, a economia mensal de parcela (~R$8K no início) é reinvestida todo mês.
+</p>
+<div class="tbl-wrap" style="margin-bottom:26px;">
+  <div class="tbl-top">
+    <h2>Investido × Saldo Devedor × Patrimônio Líquido</h2>
+    <div class="rate-btns" id="tbl-rbtns">
+      <button class="rbtn active" onclick="setTblRate(0.0887,this)">CDI 8,87%</button>
+      <button class="rbtn" onclick="setTblRate(0.11,this)">11%</button>
+      <button class="rbtn" onclick="setTblRate(0.14,this)">14%</button>
+    </div>
+  </div>
+  <div class="tbl-scroll">
+    <table class="ctbl">
+      <thead>
+        <tr>
+          <th rowspan="2" class="ylbl" style="vertical-align:middle;background:var(--bg);border-right:2px solid var(--border)">Ano</th>
+          <th colspan="3" class="grp-a" style="text-align:center;border-bottom:2px solid #93c5fd">A — Manter R$700K Aplicado + Dobrar Parcela</th>
+          <th colspan="3" class="grp-b" style="text-align:center;border-bottom:2px solid #fcd34d">B — Dar Entrada R$500K + Dobrar (sem reinvest)</th>
+          <th colspan="2" class="grp-br" style="text-align:center;border-bottom:2px solid #86efac">B + Reinvestir Economia Mensal ✅</th>
+        </tr>
+        <tr>
+          <th class="grp-a">Investido</th><th class="grp-a">Saldo Devedor</th><th class="grp-a">Pat. Líquido</th>
+          <th class="grp-b">Investido</th><th class="grp-b">Saldo Devedor</th><th class="grp-b">Pat. Líquido</th>
+          <th class="grp-br">Portfolio Total</th><th class="grp-br">Pat. Líquido</th>
+        </tr>
+      </thead>
+      <tbody id="comp-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts">
+  <div class="cc">
+    <div class="cc-hd">
+      <h3>Patrimônio Líquido — Evolução dos Cenários (anos)</h3>
+      <div class="rate-btns" id="chart-rbtns">
+        <button class="rbtn active" onclick="setRate(0.0887,this)">CDI 8,87%</button>
+        <button class="rbtn" onclick="setRate(0.11,this)">11%</button>
+        <button class="rbtn" onclick="setRate(0.14,this)">14%</button>
+      </div>
+    </div>
+    <div class="cw"><canvas id="ch-eq"></canvas></div>
+  </div>
+  <div class="cc">
+    <h3 style="margin-bottom:16px">Parcela Mensal por Cenário (1º mês de cada ano)</h3>
+    <div class="cw"><canvas id="ch-parc"></canvas></div>
+  </div>
+</div>
+
+<!-- SAC Table -->
+<div class="tbl-wrap">
+  <div class="tbl-top">
+    <h2>Tabela SAC — Cronograma Opção A (SAC Normal / Dobrar)</h2>
+    <div class="ctrl">
+      <span class="pg" id="pg-info"></span>
+      <button class="btn" onclick="goPage(-1)">← Ant.</button>
+      <button class="btn" onclick="goPage(1)">Próx. →</button>
+    </div>
+  </div>
+  <table>
+    <thead><tr>
+      <th>Mês</th><th>Venc.</th><th>Saldo Inicial</th>
+      <th>Amortização</th><th>Juros</th><th>Parcela</th>
+      <th>Saldo Final</th><th>Status</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- Modal -->
+<div class="ov" id="ov">
+  <div class="modal">
+    <h3 id="m-t">Registrar Pagamento</h3>
+    <div class="sub" id="m-s"></div>
+    <label>Valor pago (R$)</label>
+    <input type="number" id="m-i" step="0.01" min="0">
+    <div class="mbtns">
+      <button class="btn btn-del" id="m-d" style="display:none" onclick="delP()">Remover</button>
+      <button class="btn" onclick="closeM()">Cancelar</button>
+      <button class="btn btn-sv" onclick="saveP()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────────
+const P = 967263.75, I_LOAN = 0.127/12, N = 360, Y0 = 2026, M0 = 6, PG = 24;
+const A1 = P/N;
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function brl(v,c=false){
+  const a=Math.abs(v),sg=v<0?'-':'';
+  if(c&&a>=1e6)return`${sg}R$ ${(a/1e6).toFixed(2).replace('.',',')}M`;
+  if(c&&a>=1e3)return`${sg}R$ ${(a/1e3).toFixed(1).replace('.',',')}K`;
+  const p=a.toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return sg+`R$ ${p.join(',')}`;
+}
+function dataMes(m){const t=M0-1+m-1,mo=t%12+1,yr=Y0+Math.floor(t/12);return String(mo).padStart(2,'0')+'/'+yr;}
+function mesAtual(){const n=new Date();return Math.max(1,Math.min((n.getFullYear()-Y0)*12+n.getMonth()+1-M0+1,N));}
+function r2(v){return Math.round(v*100)/100;}
+
+// ── SAC Table ─────────────────────────────────────────────────────────────────
+const TAB = Array.from({length:N},(_,i)=>{
+  const m=i+1,S=P-i*A1,J=S*I_LOAN;
+  return{mes:m,data:dataMes(m),si:r2(S),amort:r2(A1),juros:r2(J),parc:r2(A1+J),sf:r2(S-A1)};
+});
+
+// ── Simulation functions ───────────────────────────────────────────────────────
+function simEq(amortiza, mult, taxaAnual, reinvest=false, anos=30){
+  const Pn = P - amortiza, An = Pn/N;
+  const i = Math.pow(1+taxaAnual, 1/12)-1;
+  const maxM = Pn>0 ? Math.floor(N/mult) : 0;
+  const maxM_c2 = Math.floor(N/2), A_c2 = P/N;
+  let inv = 700000 - amortiza, loan = Pn, reins = 0;
+  const res = [{y:0, eq: inv-loan}];
+  for(let m=1; m<=anos*12; m++){
+    inv *= (1+i);
+    if(reinvest){
+      reins *= (1+i);
+      const b2 = Math.max(0, P - 2*(m-1)*A_c2);
+      const p2 = m<=maxM_c2 ? (2*A_c2 + b2*I_LOAN) : 0;
+      const bn = Math.max(0, Pn - mult*(m-1)*An);
+      const pn = m<=maxM  ? (mult*An + bn*I_LOAN) : 0;
+      const sav = p2 - pn;
+      if(sav>0) reins += sav;
+    }
+    if(m<=maxM && loan>0) loan = Math.max(0, loan - mult*An); else loan=0;
+    if(m%12===0) res.push({y:m/12, eq:Math.round(inv+reins-loan)});
+  }
+  return res;
+}
+
+function parcAnos(amortiza, mult, anos=30){
+  const Pn = P-amortiza, An = Pn/N;
+  const maxM = Pn>0 ? Math.floor(N/mult) : 0;
+  return Array.from({length:anos+1},(_,a)=>{
+    const m=a*12;
+    if(m>=maxM) return 0;
+    return r2(mult*An + Math.max(0,Pn-mult*m*An)*I_LOAN);
+  });
+}
+
+// ── Chart state ───────────────────────────────────────────────────────────────
+const ANOS = Array.from({length:31},(_,i)=>i);
+const lbl  = ANOS.map(a=>a===0?'Início':`Ano ${a}`);
+let eqChart = null;
+let currentRate = 0.0887;
+
+function buildEqData(taxa){
+  return {
+    labels: lbl,
+    datasets:[
+      {label:'A — Mantém R$700K + Dobrar',  data:simEq(0,2,taxa,false).map(x=>x.eq),       borderColor:'#2563eb',fill:'origin',backgroundColor:'rgba(37,99,235,.06)',borderWidth:2.5,tension:.2,pointRadius:2},
+      {label:'B — Entrada R$500K + Dobrar (sem reinvest)',data:simEq(500000,2,taxa,false).map(x=>x.eq),borderColor:'#b45309',fill:false,backgroundColor:'transparent',borderWidth:2,tension:.2,pointRadius:2,borderDash:[5,3]},
+      {label:'B — Entrada R$500K + Dobrar + Reinvest ✅',data:simEq(500000,2,taxa,true).map(x=>x.eq), borderColor:'#15803d',fill:'origin',backgroundColor:'rgba(21,128,61,.05)',borderWidth:3,tension:.2,pointRadius:3},
+    ]
+  };
+}
+
+function setRate(taxa, btn){
+  currentRate = taxa;
+  document.querySelectorAll('#chart-rbtns .rbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  eqChart.data = buildEqData(taxa);
+  eqChart.update();
+}
+
+const copts={
+  responsive:true,maintainAspectRatio:false,
+  plugins:{
+    legend:{position:'bottom',labels:{font:{size:11},boxWidth:18,padding:8}},
+    tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${brl(ctx.raw,true)}`}}
+  },
+  scales:{
+    x:{ticks:{font:{size:11},maxRotation:45,autoSkip:true,maxTicksLimit:11}},
+    y:{ticks:{callback:v=>brl(v,true),font:{size:11}}}
+  }
+};
+
+eqChart = new Chart(document.getElementById('ch-eq'),{type:'line',data:buildEqData(0.0887),options:{...copts}});
+
+new Chart(document.getElementById('ch-parc'),{type:'line',data:{
+  labels:lbl,
+  datasets:[
+    {label:'A — Mantém R$700K + Dobrar',      data:parcAnos(0,2),       borderColor:'#2563eb',fill:false,borderWidth:2.5,tension:.2,pointRadius:2},
+    {label:'B — Entrada R$500K + Dobrar',    data:parcAnos(500000,2),  borderColor:'#15803d',fill:false,borderWidth:2.5,tension:.2,pointRadius:2,borderDash:[5,3]},
+    {label:'C1 SAC Normal (referência)',      data:parcAnos(0,1),       borderColor:'#94a3b8',fill:false,borderWidth:1.5,tension:.2,pointRadius:1,borderDash:[3,3]},
+  ]
+},options:{...copts}});
+
+// ── Opportunity cost comparison table ────────────────────────────────────────
+function buildCompTable(taxa){
+  const i_inv=Math.pow(1+taxa,1/12)-1;
+  const Pb=P-500000, Ab=Pb/N;
+  const yrs=new Set([0,1,2,3,5,7,10,12,15,18,20,25,30]);
+  const rows=[];
+  let invA=700000,loanA=P,invB=200000,loanB=Pb,invBR=200000,reins=0;
+  function snap(y){
+    rows.push({y,
+      invA:Math.round(invA), loanA:Math.round(loanA), netA:Math.round(invA-loanA),
+      invB:Math.round(invB), loanB:Math.round(loanB), netB:Math.round(invB-loanB),
+      invBR:Math.round(invBR+reins), netBR:Math.round(invBR+reins-loanB)
+    });
+  }
+  snap(0);
+  for(let m=1;m<=360;m++){
+    invA*=(1+i_inv); invB*=(1+i_inv); invBR*=(1+i_inv); reins*=(1+i_inv);
+    if(loanA>0) loanA=Math.max(0,loanA-2*A1);
+    if(loanB>0) loanB=Math.max(0,loanB-2*Ab);
+    const balA=Math.max(0,P-2*(m-1)*A1);
+    const balB=Math.max(0,Pb-2*(m-1)*Ab);
+    const payA=m<=180?(2*A1+balA*I_LOAN):0;
+    const payB=m<=180?(2*Ab+balB*I_LOAN):0;
+    const sav=payA-payB;
+    if(sav>0) reins+=sav;
+    if(m%12===0&&yrs.has(m/12)) snap(m/12);
+  }
+  return rows;
+}
+
+function renderCompTable(taxa){
+  const rows=buildCompTable(taxa);
+  document.getElementById('comp-tbody').innerHTML=rows.map(r=>{
+    const mls=r.y===15, fin=r.y===30;
+    const cls=fin?'final':mls?'milestone':'';
+    const lA=r.loanA>0
+      ?`<td style="color:var(--red)">${brl(r.loanA,true)}</td>`
+      :`<td style="color:var(--green);font-size:12px;text-align:right">✓ Quitado</td>`;
+    const lB=r.loanB>0
+      ?`<td style="color:var(--red)">${brl(r.loanB,true)}</td>`
+      :`<td style="color:var(--green);font-size:12px;text-align:right">✓ Quitado</td>`;
+    const nc=v=>v>=0
+      ?`<td style="color:var(--green);font-weight:600">${brl(v,true)}</td>`
+      :`<td style="color:var(--red);font-weight:600">${brl(v,true)}</td>`;
+    const lbl=r.y===0?'Hoje':r.y===15?'Ano 15 🏦':`Ano ${r.y}`;
+    return`<tr class="${cls}">
+      <td class="ylbl" style="border-right:2px solid var(--border)">${lbl}</td>
+      <td>${brl(r.invA,true)}</td>${lA}${nc(r.netA)}
+      <td>${brl(r.invB,true)}</td>${lB}${nc(r.netB)}
+      <td>${brl(r.invBR,true)}</td>${nc(r.netBR)}
+    </tr>`;
+  }).join('');
+}
+
+let _tblTaxa=0.0887;
+function setTblRate(taxa,btn){
+  _tblTaxa=taxa;
+  document.querySelectorAll('#tbl-rbtns .rbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCompTable(taxa);
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+let pgtos=(()=>{try{return JSON.parse(localStorage.getItem('sac_pgtos')||'{}');}catch{return{};}})();
+function savePgtos(){localStorage.setItem('sac_pgtos',JSON.stringify(pgtos));}
+let page=Math.ceil(mesAtual()/PG), mMes=null;
+
+function renderTable(){
+  const mc=mesAtual(),tot=Math.ceil(N/PG),s=(page-1)*PG;
+  document.getElementById('pg-info').textContent=`Pág. ${page}/${tot}`;
+  document.getElementById('tbody').innerHTML=TAB.slice(s,s+PG).map(p=>{
+    const pg=pgtos[p.mes],isMC=p.mes===mc,isPast=p.mes<mc;
+    let cls='',stat='';
+    if(pg){cls='isp';const d=r2(pg.v-p.parc),ds=d>=0?`<span style="color:var(--green);font-size:11px">&nbsp;+${brl(d)}</span>`:`<span style="color:var(--red);font-size:11px">&nbsp;${brl(d)}</span>`;stat=`<span class="badge g">PAGO</span>${ds} <span class="pl" onclick="openM(${p.mes})">editar</span>`;}
+    else if(isMC){cls='isc';stat=`<span class="badge b">ESTE MÊS</span> <span class="pl" onclick="openM(${p.mes})">registrar</span>`;}
+    else if(isPast){cls='isu';stat=`<span class="badge y">PENDENTE</span> <span class="pl" onclick="openM(${p.mes})">registrar</span>`;}
+    else{stat=`<span class="badge m">—</span>`;}
+    return`<tr class="${cls}"><td>${p.mes}</td><td>${p.data}</td><td>${brl(p.si)}</td><td>${brl(p.amort)}</td><td>${brl(p.juros)}</td><td class="bold">${brl(p.parc)}</td><td>${brl(p.sf)}</td><td>${stat}</td></tr>`;
+  }).join('');
+}
+function goPage(d){page=Math.max(1,Math.min(page+d,Math.ceil(N/PG)));renderTable();document.querySelector('.tbl-wrap').scrollIntoView({behavior:'smooth',block:'start'});}
+function openM(mes){mMes=mes;const p=TAB[mes-1],pg=pgtos[mes];document.getElementById('m-t').textContent=`Mês ${mes} — ${p.data}`;document.getElementById('m-s').textContent=`Previsto: ${brl(p.parc)}`;document.getElementById('m-i').value=pg?pg.v.toFixed(2):p.parc.toFixed(2);document.getElementById('m-d').style.display=pg?'inline-block':'none';document.getElementById('ov').classList.add('open');setTimeout(()=>{const e=document.getElementById('m-i');e.focus();e.select();},50);}
+function closeM(){document.getElementById('ov').classList.remove('open');mMes=null;}
+function saveP(){const v=parseFloat(document.getElementById('m-i').value);if(!v||v<=0)return;pgtos[mMes]={v,d:new Date().toISOString().slice(0,10)};savePgtos();closeM();renderTable();}
+function delP(){if(!mMes)return;delete pgtos[mMes];savePgtos();closeM();renderTable();}
+document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM();});
+document.getElementById('m-i').addEventListener('keydown',e=>{if(e.key==='Enter')saveP();if(e.key==='Escape')closeM();});
+
+renderTable();
+renderCompTable(0.0887);
+</script>
+</body>
+</html>
