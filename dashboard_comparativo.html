@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativo SAC — Fixa × Variável × R$ 917k × R$ 550k</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f0f4f8;--card:#fff;--navy:#1e3a5f;
+  --blue:#2563eb;--blue-lt:#dbeafe;
+  --green:#15803d;--green-lt:#dcfce7;
+  --purple:#7c3aed;--purple-lt:#ede9fe;
+  --gold:#b45309;--gold-lt:#fef3c7;
+  --red:#dc2626;--red-lt:#fee2e2;
+  --muted:#64748b;--border:#e2e8f0;--text:#0f172a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+.wrap{max-width:1340px;margin:0 auto;padding:24px 20px;}
+
+/* Header */
+.header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:22px 28px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;box-shadow:0 4px 20px rgba(37,99,235,.3);flex-wrap:wrap;gap:14px;}
+.header h1{font-size:20px;font-weight:800;}
+.header p{font-size:13px;opacity:.85;margin-top:4px;}
+.hbs{display:flex;gap:10px;flex-wrap:wrap;}
+.hb{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 16px;text-align:center;min-width:130px;}
+.hb .v{font-size:18px;font-weight:800;}
+.hb .l{font-size:11px;opacity:.75;}
+
+.sec{font-size:16px;font-weight:800;color:var(--navy);margin:0 0 14px 4px;display:flex;align-items:center;gap:8px;}
+.sec::before{content:"";width:4px;height:18px;background:var(--blue);border-radius:2px;}
+
+/* Cenários grid */
+.cen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:26px;}
+.cen{background:var(--card);border-radius:14px;padding:22px 24px;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative;overflow:hidden;}
+.cen::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;}
+.cen.c917::before{background:linear-gradient(90deg,#dc2626,#b45309);}
+.cen.c550::before{background:linear-gradient(90deg,#15803d,#2563eb);}
+.cen h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;}
+.cen.c917 h3{color:var(--red);}
+.cen.c550 h3{color:var(--green);}
+.cen .sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.cen-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px;}
+.cen-row:last-child{border:none;}
+.cen-row .k{color:var(--muted);}
+.cen-row .v{font-weight:700;}
+.cen-row .v.big{font-size:16px;color:var(--navy);}
+
+/* Modalidades — tabela */
+.mod-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:26px;}
+.mod-table th{background:var(--navy);color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:12px;text-align:left;}
+.mod-table td{padding:12px;border-bottom:1px solid var(--border);font-size:13px;}
+.mod-table tr:last-child td{border:none;}
+.mod-table tr.fix{background:#fff;}
+.mod-table tr.var{background:#fafafa;}
+.mod-table tr.str{background:var(--red-lt);}
+.mod-table .b{font-weight:700;}
+.mod-table .g{color:var(--green);font-weight:700;}
+.mod-table .r{color:var(--red);font-weight:700;}
+.mod-table .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;margin-left:6px;}
+.tag.t-fix{background:var(--blue-lt);color:var(--blue);}
+.tag.t-var{background:var(--purple-lt);color:var(--purple);}
+.tag.t-str{background:var(--red-lt);color:var(--red);}
+
+/* Charts */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:26px;}
+.cc{background:var(--card);border-radius:12px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.cc-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.cc h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.cc .sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.cw{position:relative;height:300px;}
+.cw.tall{height:340px;}
+
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.controls label{font-size:11px;color:var(--muted);font-weight:600;}
+.controls input,.controls select{padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;}
+.controls input[type=number]{width:90px;}
+
+/* Insight */
+.insight{background:var(--gold-lt);border:1px solid #fcd34d;border-radius:12px;padding:18px 22px;margin-bottom:26px;}
+.insight h3{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:8px;}
+.insight p{font-size:13px;color:var(--text);line-height:1.75;margin-bottom:6px;}
+.insight p strong{color:var(--navy);}
+.insight ul{margin:8px 0 0 18px;font-size:13px;line-height:1.7;}
+.insight ul li{margin-bottom:4px;}
+
+/* KPI row */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+.kpi{background:var(--card);border-radius:10px;padding:14px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.kpi .l{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.kpi .v{font-size:20px;font-weight:800;color:var(--navy);}
+.kpi .d{font-size:11px;margin-top:2px;}
+.kpi .d.g{color:var(--green);}
+.kpi .d.r{color:var(--red);}
+
+/* Footer */
+.foot{text-align:center;color:var(--muted);font-size:11px;padding:14px 0;}
+
+/* Toolbar de análises */
+.toolbar{background:linear-gradient(135deg,#1e3a5f,#0f172a);color:#fff;border-radius:12px;padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,.15);}
+.toolbar .tb-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.8;}
+.toolbar select,.toolbar input{padding:7px 10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;border-radius:7px;font-family:inherit;font-size:13px;font-weight:600;}
+.toolbar select option{color:var(--text);}
+.toolbar input::placeholder{color:rgba(255,255,255,.5);}
+.toolbar input:focus,.toolbar select:focus{outline:none;border-color:#60a5fa;background:rgba(255,255,255,.18);}
+.tb-btn{padding:7px 14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;}
+.tb-btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);}
+.tb-btn.primary{background:#2563eb;border-color:#2563eb;}
+.tb-btn.primary:hover{background:#1d4ed8;}
+.tb-btn.danger{background:#dc262630;border-color:#dc262660;color:#fca5a5;}
+.tb-btn.danger:hover{background:#dc262660;color:#fff;}
+.tb-status{margin-left:auto;font-size:11px;opacity:.7;font-style:italic;}
+.tb-divider{width:1px;height:24px;background:rgba(255,255,255,.15);}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:12px 12px 0 0;padding:6px 6px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:0;overflow-x:auto;}
+.tab{padding:12px 22px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);border-radius:8px 8px 0 0;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;}
+.tab:hover{color:var(--navy);background:var(--blue-lt);}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);background:#fff;}
+.tab-panel{display:none;padding:24px 0 0;}
+.tab-panel.active{display:block;}
+
+/* Config panel */
+.cfg{background:var(--card);border-radius:12px;padding:20px 24px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:22px;}
+.cfg h4{font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--blue-lt);}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 22px;}
+.cfg-field{display:flex;flex-direction:column;gap:4px;}
+.cfg-field label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.cfg-field input,.cfg-field select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;font-weight:600;color:var(--text);}
+.cfg-field input:focus,.cfg-field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.cfg-group{margin-bottom:18px;}
+.cfg-group:last-child{margin-bottom:0;}
+
+/* Casal table */
+.month-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:22px;font-size:12px;}
+.month-table th{background:var(--navy);color:#fff;padding:10px 8px;text-align:right;font-weight:700;font-size:11px;}
+.month-table th:first-child,.month-table th:nth-child(2){text-align:left;}
+.month-table td{padding:8px;border-bottom:1px solid var(--border);text-align:right;}
+.month-table td:first-child,.month-table td:nth-child(2){text-align:left;font-weight:600;}
+.month-table tr:hover{background:#fafafa;}
+.month-table tr.peak{background:var(--gold-lt) !important;}
+.month-table tr.over{background:var(--red-lt) !important;}
+.month-table td.b{font-weight:700;color:var(--navy);}
+.month-table td.warn{color:var(--red);font-weight:700;}
+.month-table td.ok{color:var(--green);font-weight:700;}
+
+@media (max-width:900px){
+  .cen-grid,.charts,.kpi-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <h1>Comparativo de Financiamento Imobiliário · Itaú · SAC</h1>
+      <p>Análise: R$ 917.263,75 (simulação real) × R$ 550.000 (estimativa) — Taxa Fixa × Variável × Stress</p>
+    </div>
+    <div class="hbs">
+      <div class="hb"><div class="v">R$ 35.000</div><div class="l">Renda informada</div></div>
+      <div class="hb"><div class="v">420m</div><div class="l">Prazo (35 anos)</div></div>
+      <div class="hb"><div class="v">11,31%</div><div class="l">CET Itaú (PDF)</div></div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR DE ANÁLISES -->
+  <div class="toolbar">
+    <span class="tb-label">💾 Análises:</span>
+    <select id="anLista" style="min-width:220px;">
+      <option value="">— escolha uma análise salva —</option>
+    </select>
+    <button class="tb-btn" id="btnAnCarregar" title="Carregar a análise selecionada">📂 Carregar</button>
+    <button class="tb-btn danger" id="btnAnExcluir" title="Excluir a análise selecionada">🗑️ Excluir</button>
+    <span class="tb-divider"></span>
+    <input type="text" id="anNome" placeholder="Nome da nova análise" style="min-width:200px;">
+    <button class="tb-btn primary" id="btnAnSalvar" title="Salvar o estado atual">💾 Salvar</button>
+    <span class="tb-divider"></span>
+    <button class="tb-btn" id="btnAnExportar" title="Baixar todas as análises como JSON">⬇️ Exportar</button>
+    <button class="tb-btn" id="btnAnImportar" title="Importar análises de um arquivo JSON">⬆️ Importar</button>
+    <input type="file" id="anFile" accept=".json" style="display:none;">
+    <span class="tb-status" id="anStatus"></span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="financ">💰 Cenários de Financiamento</button>
+    <button class="tab" data-tab="casal">👫 Custo do Casal (mês a mês)</button>
+    <button class="tab" data-tab="capital">📈 Curva de Capital</button>
+  </div>
+
+  <!-- ABA 1: FINANCIAMENTO -->
+  <div class="tab-panel active" id="tab-financ">
+
+  <!-- KPIs principais -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="l">1ª parcela @ R$ 917k</div>
+      <div class="v">R$ 10.267,86</div>
+      <div class="d r">29,3% da renda</div>
+    </div>
+    <div class="kpi">
+      <div class="l">1ª parcela @ R$ 550k</div>
+      <div class="v">R$ 6.268,62</div>
+      <div class="d g">17,9% da renda</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Economia em juros</div>
+      <div class="v">R$ 657.770</div>
+      <div class="d g">−40,0% reduzindo p/ R$ 550k</div>
+    </div>
+    <div class="kpi">
+      <div class="l">Diferença fixa × variável</div>
+      <div class="v">+1,04%</div>
+      <div class="d">no custo total (empate técnico)</div>
+    </div>
+  </div>
+
+  <!-- CENÁRIOS -->
+  <div class="sec">Cenários comparados</div>
+  <div class="cen-grid">
+
+    <div class="cen c917">
+      <h3>Cenário 1 — Simulação real do PDF</h3>
+      <div class="sub">Conforme proposta Itaú de 15/05/2026</div>
+      <div class="cen-row"><span class="k">Valor do imóvel</span><span class="v">R$ 1.340.616,24</span></div>
+      <div class="cen-row"><span class="k">Entrada</span><span class="v">R$ 423.352,49</span></div>
+      <div class="cen-row"><span class="k">Financiado</span><span class="v big">R$ 917.263,75</span></div>
+      <div class="cen-row"><span class="k">Taxa fixa (PDF)</span><span class="v">10,21% a.a.</span></div>
+      <div class="cen-row"><span class="k">Soma de parcelas</span><span class="v">R$ 2.634.483</span></div>
+      <div class="cen-row"><span class="k">Multiplicador</span><span class="v">2,87×</span></div>
+    </div>
+
+    <div class="cen c550">
+      <h3>Cenário 2 — Estimativa R$ 550 mil</h3>
+      <div class="sub">Mesmas condições (SAC, 420m, taxas atuais)</div>
+      <div class="cen-row"><span class="k">Imóvel (hipotético)</span><span class="v">R$ 1.340.616,24</span></div>
+      <div class="cen-row"><span class="k">Entrada necessária</span><span class="v">R$ 790.616,24</span></div>
+      <div class="cen-row"><span class="k">Financiado</span><span class="v big">R$ 550.000,00</span></div>
+      <div class="cen-row"><span class="k">Taxa fixa</span><span class="v">10,21% a.a.</span></div>
+      <div class="cen-row"><span class="k">Soma de parcelas</span><span class="v">R$ 1.609.448</span></div>
+      <div class="cen-row"><span class="k">Multiplicador</span><span class="v">2,93×</span></div>
+    </div>
+  </div>
+
+  <!-- TABELA MODALIDADES -->
+  <div class="sec">Modalidades — fixa × variável × stress</div>
+  <table class="mod-table">
+    <thead>
+      <tr>
+        <th>Cenário / Modalidade</th>
+        <th>Taxa a.a.</th>
+        <th>1ª parcela</th>
+        <th>Última parcela</th>
+        <th>Total juros</th>
+        <th>Custo total</th>
+        <th>% Renda</th>
+      </tr>
+    </thead>
+    <tbody id="modtbody"></tbody>
+  </table>
+
+  <!-- CHARTS -->
+  <div class="sec">Visualizações</div>
+  <div class="charts">
+
+    <div class="cc">
+      <div class="cc-hd">
+        <div>
+          <h3>Evolução das parcelas (SAC)</h3>
+          <div class="sub">Parcela mensal ao longo de 420 meses · todas as modalidades</div>
+        </div>
+      </div>
+      <div class="cw tall"><canvas id="chParcelas"></canvas></div>
+    </div>
+
+    <div class="cc">
+      <div class="cc-hd">
+        <div>
+          <h3>Saldo devedor</h3>
+          <div class="sub">Como o saldo cai linearmente no SAC</div>
+        </div>
+      </div>
+      <div class="cw tall"><canvas id="chSaldo"></canvas></div>
+    </div>
+
+    <div class="cc">
+      <div class="cc-hd">
+        <div>
+          <h3>Custo total — composição</h3>
+          <div class="sub">Quanto vai pra principal × juros × seguros</div>
+        </div>
+      </div>
+      <div class="cw"><canvas id="chComposicao"></canvas></div>
+    </div>
+
+    <div class="cc">
+      <div class="cc-hd">
+        <div>
+          <h3>Sensibilidade ao prazo</h3>
+          <div class="sub">R$ 550.000 / taxa fixa 10,21% — efeito de encurtar o prazo</div>
+        </div>
+        <div class="controls">
+          <label for="selPrincipal">Principal:</label>
+          <select id="selPrincipal">
+            <option value="917263.75">R$ 917.263,75</option>
+            <option value="550000" selected>R$ 550.000,00</option>
+          </select>
+        </div>
+      </div>
+      <div class="cw"><canvas id="chPrazo"></canvas></div>
+    </div>
+
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="insight">
+    <h3>💡 Insights principais</h3>
+    <p><strong>Reduzir de R$ 917k → R$ 550k</strong> derruba a 1ª parcela de R$ 10.267,86 → R$ 6.268,62 (−39%) e o comprometimento da renda de 29,3% → 17,9% — abre folga grande pra emergências e amortizações extras.</p>
+    <p><strong>Fixa × Variável hoje (Selic alta):</strong> empate técnico (+R$ 130/mês na variável). A variável vence se você acredita em queda da Selic; a fixa vence se prioriza previsibilidade.</p>
+    <p><strong>Cuidado com o cenário de stress</strong> (Selic 11,5%): no R$ 917k a parcela vai a R$ 11.253 (32,2% da renda) — ultrapassa o limite bancário típico de 30%.</p>
+    <ul>
+      <li>Cada 5 anos a menos de prazo (R$ 550k) economiza ~R$ 140 mil em juros.</li>
+      <li>O CET de 11,31% do Itaú já inclui TR, seguros e taxas administrativas — é o número que importa pra comparar bancos.</li>
+      <li>O SAC tem amortização constante (R$ 2.184 / R$ 1.310 conforme cenário) — a parcela diminui mês a mês porque os juros vão caindo junto com o saldo.</li>
+    </ul>
+  </div>
+
+  </div> <!-- /tab-financ -->
+
+  <!-- ABA 2: CUSTO DO CASAL -->
+  <div class="tab-panel" id="tab-casal">
+
+    <div class="cfg">
+      <div class="cfg-group">
+        <h4>⚙️ Configurações (edite e o dashboard recalcula)</h4>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <label>Renda líquida do casal (R$/mês)</label>
+            <input type="number" id="cfgRenda" value="35000" step="500">
+          </div>
+          <div class="cfg-field">
+            <label>Cenário financiamento</label>
+            <select id="cfgFinanc">
+              <option value="917-fix">R$ 917k - Fixa (10,21%)</option>
+              <option value="917-var">R$ 917k - Variável (10,38%)</option>
+              <option value="550-fix" selected>R$ 550k - Fixa (10,21%)</option>
+              <option value="550-var">R$ 550k - Variável (10,38%)</option>
+              <option value="0">Sem financiamento (à vista)</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label>Cenário reforma</label>
+            <select id="cfgReforma">
+              <option value="170775">Otimista — R$ 170.775</option>
+              <option value="310796" selected>Provável — R$ 310.796</option>
+              <option value="450817">Pessimista — R$ 450.817</option>
+              <option value="601171">v1 completa (provável) — R$ 601.171</option>
+              <option value="0">Sem reforma</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label>Início da reforma</label>
+            <input type="month" id="cfgInicio" value="2026-05">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <h4>🏠 Custos fixos mensais do casal (R$)</h4>
+        <div class="cfg-grid">
+          <div class="cfg-field"><label>Condomínio + IPTU</label><input type="number" class="cf" id="cfCond" value="2500" step="100"></div>
+          <div class="cfg-field"><label>Luz + Água + Gás</label><input type="number" class="cf" id="cfUtil" value="600" step="50"></div>
+          <div class="cfg-field"><label>Internet + Streamings</label><input type="number" class="cf" id="cfNet" value="250" step="50"></div>
+          <div class="cfg-field"><label>Alimentação (mercado + restaurante)</label><input type="number" class="cf" id="cfAlim" value="4000" step="100"></div>
+          <div class="cfg-field"><label>Transporte (carro/Uber)</label><input type="number" class="cf" id="cfTrans" value="1500" step="100"></div>
+          <div class="cfg-field"><label>Saúde (plano + médicos)</label><input type="number" class="cf" id="cfSaude" value="1500" step="100"></div>
+          <div class="cfg-field"><label>Lazer + Viagens</label><input type="number" class="cf" id="cfLazer" value="1500" step="100"></div>
+          <div class="cfg-field"><label>Pessoal (vestuário, beleza)</label><input type="number" class="cf" id="cfPess" value="800" step="100"></div>
+          <div class="cfg-field"><label>Outros / imprevistos</label><input type="number" class="cf" id="cfOut" value="1000" step="100"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs do casal -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="l">Gasto fixo do casal</div>
+        <div class="v" id="kpiFixos">—</div>
+        <div class="d" id="kpiFixosPct">—</div>
+      </div>
+      <div class="kpi">
+        <div class="l">+ Parcela financiamento</div>
+        <div class="v" id="kpiParcela">—</div>
+        <div class="d" id="kpiParcelaPct">—</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Mês de PICO (reforma + tudo)</div>
+        <div class="v" id="kpiPico">—</div>
+        <div class="d" id="kpiPicoMes">—</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Sobra média mensal (pós-reforma)</div>
+        <div class="v" id="kpiSobra">—</div>
+        <div class="d" id="kpiSobraPct">—</div>
+      </div>
+    </div>
+
+    <!-- Distribuição reforma -->
+    <div class="sec">Distribuição temporal da reforma</div>
+    <div class="cfg" style="margin-bottom:22px;">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Baseado no Gantt v1 do projeto · ajuste os percentuais por mês se necessário (devem somar 100%).
+      </p>
+      <div class="cfg-grid" id="reformaDist"></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px;">
+        Soma atual: <strong id="reformaSoma">100%</strong>
+      </p>
+    </div>
+
+    <!-- Gráficos do casal -->
+    <div class="charts">
+      <div class="cc" style="grid-column:1/-1;">
+        <div class="cc-hd">
+          <div>
+            <h3>Composição mensal de gastos do casal (R$)</h3>
+            <div class="sub">Custos fixos + parcela do financiamento + reforma — barras empilhadas</div>
+          </div>
+        </div>
+        <div class="cw tall"><canvas id="chMensal"></canvas></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-hd">
+          <div>
+            <h3>% comprometimento da renda</h3>
+            <div class="sub">Mês a mês — limite saudável 50%, alerta 70%</div>
+          </div>
+        </div>
+        <div class="cw"><canvas id="chPct"></canvas></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-hd">
+          <div>
+            <h3>Sobra mensal disponível (R$)</h3>
+            <div class="sub">Renda − todos os gastos — capacidade de poupar/investir</div>
+          </div>
+        </div>
+        <div class="cw"><canvas id="chSobra"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tabela mês a mês -->
+    <div class="sec">Detalhamento mês a mês</div>
+    <div style="overflow-x:auto;">
+      <table class="month-table">
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Fase</th>
+            <th>Fixos</th>
+            <th>Parcela financ.</th>
+            <th>Reforma</th>
+            <th>TOTAL</th>
+            <th>% Renda</th>
+            <th>Sobra</th>
+          </tr>
+        </thead>
+        <tbody id="mensalTbody"></tbody>
+      </table>
+    </div>
+
+    <div class="insight">
+      <h3>💡 Como ler esta aba</h3>
+      <p><strong>O período crítico é Ago/2026 a Nov/2026:</strong> obra concentrada (~70% do desembolso da reforma) somada à parcela do financiamento que já começou em Jun/2026. Linhas em <span style="background:var(--gold-lt);padding:1px 6px;border-radius:4px;">amarelo</span> são picos; <span style="background:var(--red-lt);padding:1px 6px;border-radius:4px;">vermelho</span> indica >100% da renda (precisa usar reserva).</p>
+      <p><strong>Recomendações:</strong></p>
+      <ul>
+        <li><strong>Reserva de obra:</strong> ter pelo menos o pico de 2 meses guardado antes de começar (cálculo automático na tabela).</li>
+        <li><strong>Pós-mudança (Jan/2027 em diante):</strong> a folga aumenta — momento de retomar poupança/investimentos ou amortizar extra no financiamento.</li>
+        <li><strong>Não inclui:</strong> ITBI, escritura, mudança propriamente dita, móveis soltos pós-reforma (já estão na linha "Reforma" se você marcou a opção v1 completa).</li>
+      </ul>
+    </div>
+
+  </div> <!-- /tab-casal -->
+
+  <!-- ABA 3: CURVA DE CAPITAL -->
+  <div class="tab-panel" id="tab-capital">
+
+    <div class="cfg">
+      <div class="cfg-group">
+        <h4>⚙️ Aporte e horizonte</h4>
+        <div class="cfg-grid">
+          <div class="cfg-field">
+            <label>Capital inicial (R$)</label>
+            <input type="number" id="capInicial" value="100000" step="10000">
+          </div>
+          <div class="cfg-field">
+            <label>Aporte mensal (R$)</label>
+            <input type="number" id="capAporte" value="5000" step="500">
+            <button type="button" id="btnUsarSobra" style="margin-top:4px;padding:4px 8px;font-size:11px;border:1px solid var(--blue);background:var(--blue-lt);color:var(--blue);border-radius:6px;cursor:pointer;font-weight:600;">↻ Usar sobra da aba "Casal"</button>
+          </div>
+          <div class="cfg-field">
+            <label>Horizonte (anos)</label>
+            <select id="capAnos">
+              <option value="5">5 anos</option>
+              <option value="10" selected>10 anos</option>
+              <option value="15">15 anos</option>
+              <option value="20">20 anos</option>
+              <option value="30">30 anos</option>
+              <option value="35">35 anos (igual ao financ.)</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label>IPCA esperado (% a.a.)</label>
+            <input type="number" id="capIpca" value="4.5" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <h4>📊 Taxas de mercado (% a.a., líquidas estimadas)</h4>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+          Valores de referência maio/2026 · Selic ~13% · ajuste conforme o cenário macro mudar.
+        </p>
+        <div class="cfg-grid">
+          <div class="cfg-field"><label>Poupança</label><input type="number" class="tx" id="txPoup" value="6.17" step="0.01"></div>
+          <div class="cfg-field"><label>CDB 100% CDI (líq. IR)</label><input type="number" class="tx" id="txCdi100" value="10.40" step="0.01"></div>
+          <div class="cfg-field"><label>CDB 110% CDI (líq. IR)</label><input type="number" class="tx" id="txCdi110" value="11.44" step="0.01"></div>
+          <div class="cfg-field"><label>LCI/LCA 95% CDI (isento)</label><input type="number" class="tx" id="txLci" value="12.10" step="0.01"></div>
+          <div class="cfg-field"><label>Tesouro IPCA+ 6% (líq.)</label><input type="number" class="tx" id="txIpcaMais" value="10.50" step="0.01"></div>
+          <div class="cfg-field"><label>Renda variável (média hist.)</label><input type="number" class="tx" id="txRv" value="13.00" step="0.1"></div>
+          <div class="cfg-field"><label>Amortizar financiamento (= taxa)</label><input type="number" class="tx" id="txAmort" value="10.21" step="0.01"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs do capital -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="l">Total aportado</div>
+        <div class="v" id="capKAportado">—</div>
+        <div class="d" id="capKAportadoD">—</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Melhor cenário (nominal)</div>
+        <div class="v" id="capKMelhor">—</div>
+        <div class="d g" id="capKMelhorD">—</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Melhor cenário (real, hoje)</div>
+        <div class="v" id="capKReal">—</div>
+        <div class="d" id="capKRealD">descontada inflação IPCA</div>
+      </div>
+      <div class="kpi">
+        <div class="l">Poupança × Melhor</div>
+        <div class="v" id="capKGap">—</div>
+        <div class="d r" id="capKGapD">deixar na poupança custaria isso</div>
+      </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="charts">
+      <div class="cc" style="grid-column:1/-1;">
+        <div class="cc-hd">
+          <div>
+            <h3>Evolução do patrimônio — comparativo de cenários</h3>
+            <div class="sub">Capital inicial + aportes mensais capitalizados em cada modalidade</div>
+          </div>
+        </div>
+        <div class="cw tall"><canvas id="chCapEvol"></canvas></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-hd">
+          <div>
+            <h3>Composição final — principal vs ganho</h3>
+            <div class="sub">Quanto foi aporte e quanto foi rendimento</div>
+          </div>
+        </div>
+        <div class="cw"><canvas id="chCapComp"></canvas></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-hd">
+          <div>
+            <h3>Valor nominal × real</h3>
+            <div class="sub">O que vai sobrar em poder de compra de hoje (melhor cenário)</div>
+          </div>
+        </div>
+        <div class="cw"><canvas id="chCapReal"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tabela comparativa -->
+    <div class="sec">Comparativo final dos cenários</div>
+    <div style="overflow-x:auto;">
+      <table class="month-table">
+        <thead>
+          <tr>
+            <th>Cenário</th>
+            <th>Taxa a.a.</th>
+            <th>Patrim. final (nominal)</th>
+            <th>Ganho líquido</th>
+            <th>Multiplicador</th>
+            <th>Valor real (hoje)</th>
+            <th>% a.a. real</th>
+          </tr>
+        </thead>
+        <tbody id="capTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Análise especial: investir vs amortizar -->
+    <div class="cfg" style="background:linear-gradient(135deg,#fef3c7,#dbeafe);">
+      <h4>⚖️ Investir × Amortizar o financiamento</h4>
+      <p style="font-size:13px;color:var(--text);line-height:1.7;margin-bottom:12px;">
+        Toda vez que sua aplicação rende <strong>mais</strong> que a taxa do financiamento (após IR), vale investir e pagar o financiamento normalmente. Se rende <strong>menos</strong>, vale amortizar — é juros garantido.
+      </p>
+      <div id="capDecisao" style="font-size:14px;font-weight:700;padding:14px;background:#fff;border-radius:8px;"></div>
+    </div>
+
+    <div class="insight">
+      <h3>💡 Notas sobre as taxas</h3>
+      <ul>
+        <li><strong>Poupança</strong>: 70% Selic + TR se Selic ≤ 8,5%; senão 6,17% a.a. + TR. Hoje (Selic alta) está no piso 6,17%.</li>
+        <li><strong>CDI líquido</strong>: já desconta IR ~15-22,5% (regressivo, ~15% acima de 2 anos). Valores acima assumem prazo longo (alíquota 15%).</li>
+        <li><strong>LCI/LCA</strong>: isento de IR, exige carência (mín. 90 dias). Costuma pagar 90-95% do CDI.</li>
+        <li><strong>Tesouro IPCA+</strong>: protege da inflação. Marcação a mercado pode oscilar antes do vencimento.</li>
+        <li><strong>Renda variável</strong>: média histórica IBOV ~13% a.a. nominal, mas com volatilidade alta — só faz sentido em horizonte ≥ 5 anos.</li>
+        <li><strong>Amortizar financiamento</strong>: equivale a uma aplicação à taxa do contrato (sem IR, sem risco). Compare contra investimentos pós-IR.</li>
+      </ul>
+    </div>
+
+  </div> <!-- /tab-capital -->
+
+  <div class="foot">
+    Dashboard gerado a partir do PDF Itaú · simulação 15/05/2026 · <code>analise_comparativa.py</code>
+    · orçamento reforma v1 macro de <code>Apartamento_reforma/30_orcamentos/</code>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// PARÂMETROS (mesmos do analise_comparativa.py)
+// ============================================================
+const P917 = 917263.75;
+const P550 = 550000.00;
+const N    = 420;
+const RENDA = 35000;
+const TX_FIX  = 0.1021;
+const TX_VAR  = 0.1038;
+const TX_STR  = 0.1150;
+const MIP0    = 205.24;
+const DFI     = 74.27;
+
+// ============================================================
+// SIMULADOR SAC (replica do Python)
+// ============================================================
+function simular(P, taxaAA, n) {
+  const i = taxaAA / 12;
+  const A = P / n;
+  let saldo = P;
+  const parcelas = [];
+  const saldos = [];
+  let totJuros = 0, totSeg = 0, totParc = 0;
+  for (let m = 1; m <= n; m++) {
+    const J   = saldo * i;
+    const mip = MIP0 * (saldo / P);
+    const parc = A + J + mip + DFI;
+    saldos.push(saldo);
+    parcelas.push(parc);
+    totJuros += J;
+    totSeg   += mip + DFI;
+    totParc  += parc;
+    saldo -= A;
+  }
+  return {
+    P, taxaAA, n, A,
+    parcelas, saldos,
+    primeira: parcelas[0],
+    ultima:   parcelas[n - 1],
+    totJuros, totSeg, totParc,
+    custoTotal: P + totJuros + totSeg,
+  };
+}
+
+// formatadores
+const brl = v => "R$ " + v.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const brl0 = v => "R$ " + v.toLocaleString("pt-BR", {maximumFractionDigits: 0});
+
+// ============================================================
+// CALCULA OS 6 CENÁRIOS
+// ============================================================
+const c917fix = simular(P917, TX_FIX, N);
+const c917var = simular(P917, TX_VAR, N);
+const c917str = simular(P917, TX_STR, N);
+const c550fix = simular(P550, TX_FIX, N);
+const c550var = simular(P550, TX_VAR, N);
+const c550str = simular(P550, TX_STR, N);
+
+// ============================================================
+// TABELA
+// ============================================================
+const linhas = [
+  {label: 'R$ 917.263,75 — Fixa',      tag:'t-fix', cls:'fix', tx:TX_FIX, d:c917fix},
+  {label: 'R$ 917.263,75 — Variável',  tag:'t-var', cls:'var', tx:TX_VAR, d:c917var},
+  {label: 'R$ 917.263,75 — Stress',    tag:'t-str', cls:'str', tx:TX_STR, d:c917str},
+  {label: 'R$ 550.000,00 — Fixa',      tag:'t-fix', cls:'fix', tx:TX_FIX, d:c550fix},
+  {label: 'R$ 550.000,00 — Variável',  tag:'t-var', cls:'var', tx:TX_VAR, d:c550var},
+  {label: 'R$ 550.000,00 — Stress',    tag:'t-str', cls:'str', tx:TX_STR, d:c550str},
+];
+const tbody = document.getElementById('modtbody');
+tbody.innerHTML = linhas.map(L => {
+  const pct = (L.d.primeira / RENDA * 100);
+  const pctCls = pct > 30 ? 'r' : (pct > 25 ? 'b' : 'g');
+  return `<tr class="${L.cls}">
+    <td><span class="b">${L.label}</span> <span class="tag ${L.tag}">${L.tag==='t-fix'?'Fixa':L.tag==='t-var'?'Variável':'Stress'}</span></td>
+    <td>${(L.tx*100).toFixed(2)}%</td>
+    <td class="b">${brl(L.d.primeira)}</td>
+    <td>${brl(L.d.ultima)}</td>
+    <td>${brl0(L.d.totJuros)}</td>
+    <td class="b">${brl0(L.d.custoTotal)}</td>
+    <td class="${pctCls}">${pct.toFixed(1)}%</td>
+  </tr>`;
+}).join('');
+
+// ============================================================
+// GRÁFICO 1 — Evolução das parcelas
+// ============================================================
+const labelsMeses = Array.from({length: N}, (_, i) => i + 1);
+new Chart(document.getElementById('chParcelas'), {
+  type: 'line',
+  data: {
+    labels: labelsMeses,
+    datasets: [
+      {label:'R$ 917k Fixa',     data: c917fix.parcelas, borderColor:'#dc2626', borderWidth:2, pointRadius:0, tension:0},
+      {label:'R$ 917k Variável', data: c917var.parcelas, borderColor:'#b45309', borderWidth:1.5, borderDash:[4,3], pointRadius:0, tension:0},
+      {label:'R$ 917k Stress',   data: c917str.parcelas, borderColor:'#7c3aed', borderWidth:1.5, borderDash:[2,2], pointRadius:0, tension:0},
+      {label:'R$ 550k Fixa',     data: c550fix.parcelas, borderColor:'#15803d', borderWidth:2, pointRadius:0, tension:0},
+      {label:'R$ 550k Variável', data: c550var.parcelas, borderColor:'#2563eb', borderWidth:1.5, borderDash:[4,3], pointRadius:0, tension:0},
+      {label:'R$ 550k Stress',   data: c550str.parcelas, borderColor:'#0891b2', borderWidth:1.5, borderDash:[2,2], pointRadius:0, tension:0},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index', intersect:false},
+    plugins:{
+      legend:{position:'bottom', labels:{font:{size:11}, boxWidth:14}},
+      tooltip:{callbacks:{label: ctx => `${ctx.dataset.label}: ${brl(ctx.parsed.y)}`}},
+    },
+    scales:{
+      x:{title:{display:true, text:'Mês'}, ticks:{maxTicksLimit:14}},
+      y:{title:{display:true, text:'Parcela (R$)'}, ticks:{callback: v => brl0(v)}},
+    }
+  }
+});
+
+// ============================================================
+// GRÁFICO 2 — Saldo devedor
+// ============================================================
+new Chart(document.getElementById('chSaldo'), {
+  type: 'line',
+  data: {
+    labels: labelsMeses,
+    datasets: [
+      {label:'R$ 917k', data: c917fix.saldos, borderColor:'#dc2626', backgroundColor:'rgba(220,38,38,.1)', borderWidth:2, pointRadius:0, fill:true, tension:0},
+      {label:'R$ 550k', data: c550fix.saldos, borderColor:'#15803d', backgroundColor:'rgba(21,128,61,.1)', borderWidth:2, pointRadius:0, fill:true, tension:0},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    interaction:{mode:'index', intersect:false},
+    plugins:{
+      legend:{position:'bottom', labels:{font:{size:11}, boxWidth:14}},
+      tooltip:{callbacks:{label: ctx => `${ctx.dataset.label}: ${brl0(ctx.parsed.y)}`}},
+    },
+    scales:{
+      x:{title:{display:true, text:'Mês'}, ticks:{maxTicksLimit:14}},
+      y:{title:{display:true, text:'Saldo devedor (R$)'}, ticks:{callback: v => brl0(v)}},
+    }
+  }
+});
+
+// ============================================================
+// GRÁFICO 3 — Composição do custo
+// ============================================================
+new Chart(document.getElementById('chComposicao'), {
+  type: 'bar',
+  data: {
+    labels: ['R$ 917k Fixa', 'R$ 917k Variável', 'R$ 917k Stress', 'R$ 550k Fixa', 'R$ 550k Variável', 'R$ 550k Stress'],
+    datasets: [
+      {label:'Principal', data:[P917,P917,P917,P550,P550,P550], backgroundColor:'#15803d'},
+      {label:'Juros',     data:[c917fix.totJuros,c917var.totJuros,c917str.totJuros,c550fix.totJuros,c550var.totJuros,c550str.totJuros], backgroundColor:'#dc2626'},
+      {label:'Seguros',   data:[c917fix.totSeg,c917var.totSeg,c917str.totSeg,c550fix.totSeg,c550var.totSeg,c550str.totSeg], backgroundColor:'#b45309'},
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'bottom', labels:{font:{size:11}, boxWidth:14}},
+      tooltip:{callbacks:{label: ctx => `${ctx.dataset.label}: ${brl0(ctx.parsed.y)}`}},
+    },
+    scales:{
+      x:{stacked:true, ticks:{font:{size:10}, maxRotation:45, minRotation:30}},
+      y:{stacked:true, ticks:{callback: v => brl0(v)}},
+    }
+  }
+});
+
+// ============================================================
+// GRÁFICO 4 — Sensibilidade ao prazo (interativo)
+// ============================================================
+const prazos = [180, 240, 300, 360, 420];
+let chPrazoInstance = null;
+
+function plotPrazo(principal) {
+  const dados = prazos.map(n => simular(principal, TX_FIX, n));
+  const dadosVar = prazos.map(n => simular(principal, TX_VAR, n));
+  if (chPrazoInstance) chPrazoInstance.destroy();
+  chPrazoInstance = new Chart(document.getElementById('chPrazo'), {
+    type: 'bar',
+    data: {
+      labels: prazos.map(p => `${p}m (${(p/12).toFixed(0)}a)`),
+      datasets: [
+        {label:'1ª parcela — Fixa',     data: dados.map(d => d.primeira),    backgroundColor:'#2563eb', yAxisID:'y'},
+        {label:'1ª parcela — Variável', data: dadosVar.map(d => d.primeira), backgroundColor:'#7c3aed', yAxisID:'y'},
+        {label:'Juros totais — Fixa',   data: dados.map(d => d.totJuros),    backgroundColor:'#dc262640', borderColor:'#dc2626', borderWidth:2, type:'line', yAxisID:'y2', tension:.3, pointRadius:4},
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{font:{size:11}, boxWidth:14}},
+        tooltip:{callbacks:{label: ctx => `${ctx.dataset.label}: ${brl0(ctx.parsed.y)}`}},
+      },
+      scales:{
+        y:{position:'left', title:{display:true, text:'1ª parcela (R$)'}, ticks:{callback: v => brl0(v)}},
+        y2:{position:'right', title:{display:true, text:'Juros totais (R$)'}, grid:{drawOnChartArea:false}, ticks:{callback: v => brl0(v)}},
+      }
+    }
+  });
+}
+plotPrazo(P550);
+document.getElementById('selPrincipal').addEventListener('change', e => {
+  plotPrazo(parseFloat(e.target.value));
+});
+
+// ============================================================
+// SISTEMA DE TABS
+// ============================================================
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    // Charts da aba recém-ativada precisam redimensionar
+    if (btn.dataset.tab === 'casal') recalcCasal();
+  });
+});
+
+// ============================================================
+// ABA 2 - CUSTO DO CASAL
+// ============================================================
+
+// Mapeamento de cenários (gerados acima)
+const CENARIOS = {
+  '917-fix': {label:'R$ 917k Fixa', sim:c917fix},
+  '917-var': {label:'R$ 917k Variável', sim:c917var},
+  '550-fix': {label:'R$ 550k Fixa', sim:c550fix},
+  '550-var': {label:'R$ 550k Variável', sim:c550var},
+  '0':       {label:'À vista', sim:null},
+};
+
+// Distribuição percentual da reforma por mês desde o início
+// (baseado no Gantt v1 macro: mai=chaves, jun-jul=projetos, ago-nov=obra concentrada, dez-jan=ajustes/mudança)
+const REFORMA_DIST_DEFAULT = [
+  {m:0, lbl:'Mês 1 (chaves/vistoria)', pct:1},
+  {m:1, lbl:'Mês 2 (projeto preliminar)', pct:5},
+  {m:2, lbl:'Mês 3 (projetos + marcenaria exec)', pct:8},
+  {m:3, lbl:'Mês 4 (aprovação + demolição)', pct:15},
+  {m:4, lbl:'Mês 5 (infra + contrapiso)', pct:18},
+  {m:5, lbl:'Mês 6 (revestimentos + marcenaria) ★', pct:20},
+  {m:6, lbl:'Mês 7 (louças + acabamentos)', pct:18},
+  {m:7, lbl:'Mês 8 (snag list + móveis soltos)', pct:8},
+  {m:8, lbl:'Mês 9 (cortinas + mudança)', pct:7},
+];
+
+// Render dos inputs de distribuição
+const reformaDistDiv = document.getElementById('reformaDist');
+reformaDistDiv.innerHTML = REFORMA_DIST_DEFAULT.map(d =>
+  `<div class="cfg-field">
+    <label>${d.lbl}</label>
+    <input type="number" class="rd" data-m="${d.m}" value="${d.pct}" min="0" max="100" step="1">
+  </div>`
+).join('');
+
+// Fases por offset desde o início
+function faseDoMes(offset) {
+  if (offset < 0) return '—';
+  if (offset === 0) return '🔑 Chaves';
+  if (offset <= 2) return '📐 Projetos';
+  if (offset === 3) return '🔨 Demolição';
+  if (offset <= 6) return '🏗️ Obra';
+  if (offset === 7) return '✨ Ajustes';
+  if (offset === 8) return '🏠 Mudança';
+  return '✅ Pós-mudança';
+}
+
+// Formatador de mês "2026-05" -> "Mai/26"
+function fmtMes(ano, mesIdx) {
+  const nomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return `${nomes[mesIdx]}/${String(ano).slice(2)}`;
+}
+
+let chMensalInst = null, chPctInst = null, chSobraInst = null;
+
+function recalcCasal() {
+  // Inputs
+  const renda = parseFloat(document.getElementById('cfgRenda').value) || 0;
+  const cenFinanc = document.getElementById('cfgFinanc').value;
+  const reformaTotal = parseFloat(document.getElementById('cfgReforma').value) || 0;
+  const inicioStr = document.getElementById('cfgInicio').value; // "2026-05"
+  const [anoIni, mesIni] = inicioStr.split('-').map(Number);
+
+  const sim = CENARIOS[cenFinanc].sim;
+  const labelFinanc = CENARIOS[cenFinanc].label;
+
+  // Custos fixos
+  const fixos = Array.from(document.querySelectorAll('.cf'))
+    .reduce((acc, el) => acc + (parseFloat(el.value) || 0), 0);
+
+  // Distribuição reforma
+  const dist = Array.from(document.querySelectorAll('.rd'))
+    .map(el => ({m: parseInt(el.dataset.m), pct: parseFloat(el.value) || 0}))
+    .sort((a, b) => a.m - b.m);
+  const somaPct = dist.reduce((a, d) => a + d.pct, 0);
+  document.getElementById('reformaSoma').textContent = somaPct.toFixed(1) + '%';
+  document.getElementById('reformaSoma').style.color = Math.abs(somaPct - 100) < 0.1 ? 'var(--green)' : 'var(--red)';
+
+  // Geramos 24 meses a partir do início da reforma (cobre obra + 15 meses pós-mudança)
+  const N_MESES = 24;
+  // Mês 0 da reforma = mês de início do financiamento? Não. O financiamento começa em Jun/2026 (PDF: data emissão 30/05/2026, 1ª parcela 30/06/2026).
+  // Vamos assumir que a parcela do financiamento começa no mesmo mês de "início da reforma + 1" (chaves em mai, parcela em jun)
+  // mas, mais robusto: assumir que financiamento começa quando o usuário definiu (input poderia ser separado, mas mantemos junto)
+  // -> Aqui: parcela do financiamento começa no mês 1 do offset (1 mês após chaves), conforme PDF.
+  const MES_PRIMEIRA_PARCELA = 1; // offset desde o início = mês 2 do dashboard
+
+  const rows = [];
+  for (let off = 0; off < N_MESES; off++) {
+    const mesAbs = mesIni - 1 + off; // 0-indexed
+    const ano = anoIni + Math.floor(mesAbs / 12);
+    const mesIdx = ((mesAbs % 12) + 12) % 12;
+    const label = fmtMes(ano, mesIdx);
+    const fase = faseDoMes(off);
+
+    const parcelaIdx = off - MES_PRIMEIRA_PARCELA;
+    const parcela = (sim && parcelaIdx >= 0 && parcelaIdx < sim.parcelas.length) ? sim.parcelas[parcelaIdx] : 0;
+
+    const distItem = dist.find(d => d.m === off);
+    const reforma = distItem ? (reformaTotal * distItem.pct / 100) : 0;
+
+    const total = fixos + parcela + reforma;
+    const pct = renda > 0 ? (total / renda * 100) : 0;
+    const sobra = renda - total;
+
+    rows.push({off, label, fase, fixos, parcela, reforma, total, pct, sobra});
+  }
+
+  // KPIs
+  const totalReformaApurado = rows.reduce((a, r) => a + r.reforma, 0);
+  const picoMes = rows.reduce((a, b) => b.total > a.total ? b : a);
+  const posReforma = rows.filter(r => r.reforma === 0 && r.off >= 9);
+  const sobraMediaPos = posReforma.length > 0
+    ? posReforma.reduce((a, r) => a + r.sobra, 0) / posReforma.length
+    : 0;
+
+  const k = (id, val, dId, dVal, dCls) => {
+    document.getElementById(id).textContent = val;
+    if (dId) {
+      const el = document.getElementById(dId);
+      el.textContent = dVal;
+      el.className = 'd' + (dCls ? ' ' + dCls : '');
+    }
+  };
+  k('kpiFixos', brl0(fixos), 'kpiFixosPct', `${(fixos/renda*100).toFixed(1)}% da renda`);
+  const parcelaInicial = sim ? sim.primeira : 0;
+  const pctPi = renda > 0 ? (parcelaInicial / renda * 100) : 0;
+  k('kpiParcela', brl0(parcelaInicial), 'kpiParcelaPct', `${pctPi.toFixed(1)}% da renda`, pctPi > 30 ? 'r' : 'g');
+  k('kpiPico', brl0(picoMes.total), 'kpiPicoMes', `${picoMes.label} · ${picoMes.pct.toFixed(0)}% da renda`, picoMes.pct > 80 ? 'r' : (picoMes.pct > 50 ? 'gold' : 'g'));
+  k('kpiSobra', brl0(sobraMediaPos), 'kpiSobraPct', `${(sobraMediaPos/renda*100).toFixed(1)}% da renda livre`, sobraMediaPos > 0 ? 'g' : 'r');
+
+  // Tabela
+  const tbody = document.getElementById('mensalTbody');
+  tbody.innerHTML = rows.map(r => {
+    const cls = r.pct > 100 ? 'over' : (r === picoMes ? 'peak' : '');
+    const pctCls = r.pct > 80 ? 'warn' : (r.pct < 50 ? 'ok' : '');
+    return `<tr class="${cls}">
+      <td>${r.label}</td>
+      <td style="font-size:11px;color:var(--muted);">${r.fase}</td>
+      <td>${brl0(r.fixos)}</td>
+      <td>${r.parcela > 0 ? brl0(r.parcela) : '—'}</td>
+      <td>${r.reforma > 0 ? brl0(r.reforma) : '—'}</td>
+      <td class="b">${brl0(r.total)}</td>
+      <td class="${pctCls}">${r.pct.toFixed(0)}%</td>
+      <td class="${r.sobra < 0 ? 'warn' : 'ok'}">${brl0(r.sobra)}</td>
+    </tr>`;
+  }).join('');
+
+  // Gráfico 1 - barras empilhadas
+  const labels = rows.map(r => r.label);
+  if (chMensalInst) chMensalInst.destroy();
+  chMensalInst = new Chart(document.getElementById('chMensal'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {label:'Custos fixos', data: rows.map(r => r.fixos),   backgroundColor:'#2563eb'},
+        {label:'Parcela financ.', data: rows.map(r => r.parcela), backgroundColor:'#15803d'},
+        {label:'Reforma', data: rows.map(r => r.reforma), backgroundColor:'#dc2626'},
+        {
+          label:`Renda (R$ ${renda.toLocaleString('pt-BR')})`,
+          data: rows.map(() => renda),
+          type:'line', borderColor:'#b45309', borderWidth:2, borderDash:[6,4],
+          pointRadius:0, fill:false, tension:0,
+        },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{position:'bottom', labels:{font:{size:11}, boxWidth:14}},
+        tooltip:{callbacks:{label: ctx => `${ctx.dataset.label}: ${brl(ctx.parsed.y)}`}},
+        title:{display:true, text:`Cenário: ${labelFinanc} · reforma ${brl0(reformaTotal)}`, font:{size:12}, color:'#64748b'},
+      },
+      scales:{
+        x:{stacked:true, ticks:{font:{size:10}, maxRotation:60, minRotation:45}},
+        y:{stacked:true, ticks:{callback: v => brl0(v)}},
+      }
+    }
+  });
+
+  // Gráfico 2 - % comprometimento
+  if (chPctInst) chPctInst.destroy();
+  chPctInst = new Chart(document.getElementById('chPct'), {
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'% Renda comprometido', data: rows.map(r => r.pct), borderColor:'#7c3aed', backgroundColor:'rgba(124,58,237,.15)', borderWidth:2, fill:true, pointRadius:3, tension:.2},
+        {label:'Limite 50% (saudável)', data: rows.map(() => 50), borderColor:'#15803d', borderDash:[4,4], borderWidth:1.5, pointRadius:0, fill:false},
+        {label:'Alerta 70%', data: rows.map(() => 70), borderColor:'#b45309', borderDash:[4,4], borderWidth:1.5, pointRadius:0, fill:false},
+        {label:'Renda total 100%', data: rows.map(() => 100), borderColor:'#dc2626', borderDash:[2,3], borderWidth:1.5, pointRadius:0, fill:false},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{font:{size:10}, boxWidth:12}},
+        tooltip:{callbacks:{label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`}},
+      },
+      scales:{
+        x:{ticks:{font:{size:9}, maxRotation:60, minRotation:45}},
+        y:{ticks:{callback: v => v + '%'}},
+      }
+    }
+  });
+
+  // Gráfico 3 - sobra
+  if (chSobraInst) chSobraInst.destroy();
+  chSobraInst = new Chart(document.getElementById('chSobra'), {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {
+          label:'Sobra mensal',
+          data: rows.map(r => r.sobra),
+          backgroundColor: rows.map(r => r.sobra >= 0 ? '#15803d' : '#dc2626'),
+        }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label: ctx => `Sobra: ${brl(ctx.parsed.y)}`}},
+      },
+      scales:{
+        x:{ticks:{font:{size:9}, maxRotation:60, minRotation:45}},
+        y:{ticks:{callback: v => brl0(v)}},
+      }
+    }
+  });
+}
+
+// Re-calcula ao mudar qualquer input
+document.querySelectorAll('#tab-casal input, #tab-casal select').forEach(el => {
+  el.addEventListener('input', recalcCasal);
+});
+
+// Render inicial
+recalcCasal();
+
+// ============================================================
+// ABA 3 - CURVA DE CAPITAL
+// ============================================================
+
+// Configuração dos cenários de investimento
+const INVEST_CENARIOS = [
+  {id:'poup',    nome:'Poupança',           cor:'#94a3b8', input:'txPoup'},
+  {id:'cdi100',  nome:'CDB 100% CDI',       cor:'#2563eb', input:'txCdi100'},
+  {id:'cdi110',  nome:'CDB 110% CDI',       cor:'#1e3a5f', input:'txCdi110'},
+  {id:'lci',     nome:'LCI/LCA 95% CDI',    cor:'#15803d', input:'txLci'},
+  {id:'ipca',    nome:'Tesouro IPCA+ 6%',   cor:'#b45309', input:'txIpcaMais'},
+  {id:'rv',      nome:'Renda Variável',     cor:'#7c3aed', input:'txRv'},
+  {id:'amort',   nome:'Amortizar Financ.',  cor:'#dc2626', input:'txAmort'},
+];
+
+let chCapEvolInst = null, chCapCompInst = null, chCapRealInst = null;
+
+// Simulador de capital: aporte mensal + capitalização
+function simularCapital(capInicial, aporte, taxaAA, nMeses) {
+  const i = Math.pow(1 + taxaAA, 1/12) - 1; // taxa mensal equivalente (efetiva)
+  let saldo = capInicial;
+  const serie = [saldo];
+  for (let m = 1; m <= nMeses; m++) {
+    saldo = (saldo + aporte) * (1 + i);
+    serie.push(saldo);
+  }
+  return serie;
+}
+
+function recalcCapital() {
+  const capInicial = parseFloat(document.getElementById('capInicial').value) || 0;
+  const aporte     = parseFloat(document.getElementById('capAporte').value) || 0;
+  const anos       = parseInt(document.getElementById('capAnos').value);
+  const ipcaAA     = (parseFloat(document.getElementById('capIpca').value) || 0) / 100;
+  const nMeses     = anos * 12;
+
+  // Roda cada cenário
+  const resultados = INVEST_CENARIOS.map(c => {
+    const taxaAA = (parseFloat(document.getElementById(c.input).value) || 0) / 100;
+    const serie = simularCapital(capInicial, aporte, taxaAA, nMeses);
+    return {...c, taxaAA, serie, final: serie[serie.length - 1]};
+  });
+
+  const totalAportado = capInicial + aporte * nMeses;
+
+  // Melhor cenário (excluindo amortizar, que não é literalmente um patrimônio liquido)
+  const investimentos = resultados.filter(r => r.id !== 'amort');
+  const melhor = investimentos.reduce((a, b) => b.final > a.final ? b : a);
+  const poup   = resultados.find(r => r.id === 'poup');
+
+  // Inflação acumulada -> fator deflator
+  const ipcaAcum = Math.pow(1 + ipcaAA, anos);
+  const melhorReal = melhor.final / ipcaAcum;
+
+  // KPIs
+  document.getElementById('capKAportado').textContent = brl0(totalAportado);
+  document.getElementById('capKAportadoD').textContent = `${anos} anos × ${brl0(aporte)}/mês + ${brl0(capInicial)} inicial`;
+
+  document.getElementById('capKMelhor').textContent = brl0(melhor.final);
+  const ganho = melhor.final - totalAportado;
+  document.getElementById('capKMelhorD').textContent = `${melhor.nome} · +${brl0(ganho)} de ganho`;
+
+  document.getElementById('capKReal').textContent = brl0(melhorReal);
+  const taxaRealAA = Math.pow(melhor.final / totalAportado, 1/anos) - 1 - ipcaAA;
+  document.getElementById('capKRealD').textContent = `${(taxaRealAA*100).toFixed(2)}% a.a. real (acima do IPCA)`;
+
+  const gap = melhor.final - poup.final;
+  document.getElementById('capKGap').textContent = brl0(gap);
+  document.getElementById('capKGapD').textContent = `diferença vs poupança em ${anos}a`;
+
+  // Tabela
+  const tbody = document.getElementById('capTbody');
+  tbody.innerHTML = resultados.map(r => {
+    const ganho = r.final - totalAportado;
+    const mult = r.final / totalAportado;
+    const real = r.final / ipcaAcum;
+    const realPct = ganho > 0 ? (Math.pow(r.final / totalAportado, 1/anos) - 1 - ipcaAA) * 100 : -ipcaAA * 100;
+    const isAmort = r.id === 'amort';
+    const isBest = r === melhor;
+    const cls = isBest ? 'peak' : '';
+    const realCls = realPct > 0 ? 'ok' : 'warn';
+    return `<tr class="${cls}">
+      <td><span style="display:inline-block;width:10px;height:10px;background:${r.cor};border-radius:2px;margin-right:6px;vertical-align:middle;"></span>${r.nome}${isAmort ? ' <small style="color:var(--muted);">(comparação)</small>' : ''}${isBest ? ' ⭐' : ''}</td>
+      <td>${(r.taxaAA*100).toFixed(2)}%</td>
+      <td class="b">${brl0(r.final)}</td>
+      <td>${brl0(ganho)}</td>
+      <td>${mult.toFixed(2)}×</td>
+      <td>${brl0(real)}</td>
+      <td class="${realCls}">${realPct.toFixed(2)}%</td>
+    </tr>`;
+  }).join('');
+
+  // Decisão investir vs amortizar
+  const txAmort = resultados.find(r => r.id === 'amort').taxaAA;
+  const melhoresInv = investimentos.filter(r => r.taxaAA > txAmort);
+  const decisao = document.getElementById('capDecisao');
+  if (melhoresInv.length === 0) {
+    decisao.innerHTML = `<span style="color:var(--red);">⚖️ Hoje, NENHUMA aplicação supera a taxa do financiamento (${(txAmort*100).toFixed(2)}% a.a.) líquida de IR.</span><br>
+    <span style="font-weight:400;font-size:13px;color:var(--muted);margin-top:6px;display:block;">→ Faz sentido amortizar parcelas extras quando sobrar capital. Cada R$ amortizado "rende" ${(txAmort*100).toFixed(2)}% sem risco.</span>`;
+  } else {
+    const top = melhoresInv.reduce((a, b) => b.taxaAA > a.taxaAA ? b : a);
+    const spread = (top.taxaAA - txAmort) * 100;
+    decisao.innerHTML = `<span style="color:var(--green);">⚖️ Aplicações que SUPERAM o financiamento (${(txAmort*100).toFixed(2)}% a.a.):</span><br>
+    <span style="font-weight:400;font-size:13px;display:block;margin-top:6px;">${melhoresInv.map(r => `<strong>${r.nome}</strong> (${(r.taxaAA*100).toFixed(2)}%)`).join(' · ')}</span>
+    <span style="font-weight:400;font-size:13px;color:var(--muted);margin-top:6px;display:block;">→ <strong>${top.nome}</strong> tem o maior spread: +${spread.toFixed(2)}p.p. acima da dívida. Vale investir e pagar o financiamento normalmente — mas considere a tolerância a risco (RV é volátil).</span>`;
+  }
+
+  // Gráfico 1 - evolução do patrimônio
+  const labels = Array.from({length: nMeses + 1}, (_, i) => {
+    if (i === 0) return 'Início';
+    return i % 12 === 0 ? `Ano ${i/12}` : '';
+  });
+  if (chCapEvolInst) chCapEvolInst.destroy();
+  chCapEvolInst = new Chart(document.getElementById('chCapEvol'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        ...resultados.map(r => ({
+          label: `${r.nome} (${(r.taxaAA*100).toFixed(2)}%)`,
+          data: r.serie,
+          borderColor: r.cor,
+          backgroundColor: r.cor + '15',
+          borderWidth: r === melhor ? 3 : 2,
+          borderDash: r.id === 'amort' ? [6,4] : [],
+          pointRadius: 0,
+          tension: 0.1,
+          fill: false,
+        })),
+        {
+          label: `Total aportado (sem rendimento)`,
+          data: Array.from({length: nMeses + 1}, (_, m) => capInicial + aporte * m),
+          borderColor: '#0f172a',
+          borderWidth: 1.5,
+          borderDash: [2,4],
+          pointRadius: 0,
+          fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: {mode: 'index', intersect: false},
+      plugins: {
+        legend: {position: 'bottom', labels: {font: {size: 11}, boxWidth: 14}},
+        tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${brl0(ctx.parsed.y)}`}},
+      },
+      scales: {
+        x: {ticks: {maxTicksLimit: anos + 1, autoSkip: false}},
+        y: {ticks: {callback: v => brl0(v)}, title: {display: true, text: 'Patrimônio (R$)'}},
+      }
+    }
+  });
+
+  // Gráfico 2 - composição final (principal vs ganho)
+  if (chCapCompInst) chCapCompInst.destroy();
+  chCapCompInst = new Chart(document.getElementById('chCapComp'), {
+    type: 'bar',
+    data: {
+      labels: resultados.map(r => r.nome),
+      datasets: [
+        {label: 'Aportado', data: resultados.map(() => totalAportado), backgroundColor: '#2563eb'},
+        {label: 'Rendimento', data: resultados.map(r => Math.max(0, r.final - totalAportado)), backgroundColor: '#15803d'},
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: {
+        legend: {position: 'bottom', labels: {font: {size: 11}, boxWidth: 14}},
+        tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${brl0(ctx.parsed.x)}`}},
+      },
+      scales: {
+        x: {stacked: true, ticks: {callback: v => brl0(v)}},
+        y: {stacked: true, ticks: {font: {size: 11}}},
+      }
+    }
+  });
+
+  // Gráfico 3 - nominal vs real (melhor cenário)
+  const serieReal = melhor.serie.map((v, m) => {
+    const t = m / 12;
+    return v / Math.pow(1 + ipcaAA, t);
+  });
+  if (chCapRealInst) chCapRealInst.destroy();
+  chCapRealInst = new Chart(document.getElementById('chCapReal'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {label: `Nominal (${melhor.nome})`, data: melhor.serie, borderColor: melhor.cor, borderWidth: 2.5, pointRadius: 0, fill: false, tension: 0.1},
+        {label: `Real (poder de compra hoje)`, data: serieReal, borderColor: '#b45309', borderWidth: 2, borderDash: [4,3], pointRadius: 0, fill: false, tension: 0.1},
+        {label: `Aportado`, data: Array.from({length: nMeses + 1}, (_, m) => capInicial + aporte * m), borderColor: '#0f172a', borderWidth: 1.5, borderDash: [2,4], pointRadius: 0, fill: false},
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: {mode: 'index', intersect: false},
+      plugins: {
+        legend: {position: 'bottom', labels: {font: {size: 11}, boxWidth: 14}},
+        tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${brl0(ctx.parsed.y)}`}},
+      },
+      scales: {
+        x: {ticks: {maxTicksLimit: anos + 1, autoSkip: false}},
+        y: {ticks: {callback: v => brl0(v)}},
+      }
+    }
+  });
+}
+
+// Botão "usar sobra da aba Casal"
+document.getElementById('btnUsarSobra').addEventListener('click', () => {
+  // Pega a sobra média pós-reforma calculada na aba Casal
+  const sobraStr = document.getElementById('kpiSobra').textContent.replace(/[^\d,-]/g, '').replace(',', '.');
+  const sobra = Math.max(0, parseFloat(sobraStr) || 0);
+  document.getElementById('capAporte').value = Math.round(sobra);
+  recalcCapital();
+});
+
+// Re-calcula ao mudar inputs
+document.querySelectorAll('#tab-capital input, #tab-capital select').forEach(el => {
+  el.addEventListener('input', recalcCapital);
+});
+
+// Render inicial
+recalcCapital();
+
+// ============================================================
+// SISTEMA DE PERSISTÊNCIA DE ANÁLISES (localStorage)
+// ============================================================
+const ANALISES_KEY = 'financimob_analises_v1';
+
+// Lista de TODOS os IDs de input/select cujos valores fazem parte do "estado"
+const INPUTS_PERSISTIDOS = [
+  // Aba 1 (financiamento) - apenas o seletor de prazo é estado de UI
+  'selPrincipal',
+  // Aba 2 (casal) - configurações
+  'cfgRenda', 'cfgFinanc', 'cfgReforma', 'cfgInicio',
+  // Aba 2 (casal) - custos fixos
+  'cfCond', 'cfUtil', 'cfNet', 'cfAlim', 'cfTrans', 'cfSaude', 'cfLazer', 'cfPess', 'cfOut',
+  // Aba 3 (capital)
+  'capInicial', 'capAporte', 'capAnos', 'capIpca',
+  'txPoup', 'txCdi100', 'txCdi110', 'txLci', 'txIpcaMais', 'txRv', 'txAmort',
+];
+
+// Inputs de classe (distribuição reforma) - capturados separadamente
+function snapshotEstado() {
+  const estado = {};
+  // Inputs com ID
+  INPUTS_PERSISTIDOS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) estado[id] = el.value;
+  });
+  // Distribuição da reforma (.rd) - dict por data-m
+  estado._rd = {};
+  document.querySelectorAll('.rd').forEach(el => {
+    estado._rd[el.dataset.m] = el.value;
+  });
+  // Aba ativa
+  const tabAtiva = document.querySelector('.tab.active');
+  estado._tab = tabAtiva ? tabAtiva.dataset.tab : 'financ';
+  return estado;
+}
+
+function aplicarEstado(estado) {
+  if (!estado) return;
+  INPUTS_PERSISTIDOS.forEach(id => {
+    if (estado[id] !== undefined) {
+      const el = document.getElementById(id);
+      if (el) el.value = estado[id];
+    }
+  });
+  if (estado._rd) {
+    document.querySelectorAll('.rd').forEach(el => {
+      if (estado._rd[el.dataset.m] !== undefined) {
+        el.value = estado._rd[el.dataset.m];
+      }
+    });
+  }
+  // Recalcula tudo
+  recalcCasal();
+  recalcCapital();
+  plotPrazo(parseFloat(document.getElementById('selPrincipal').value));
+  // Restaura aba
+  if (estado._tab) {
+    const btn = document.querySelector(`.tab[data-tab="${estado._tab}"]`);
+    if (btn) btn.click();
+  }
+}
+
+function carregarAnalises() {
+  try {
+    return JSON.parse(localStorage.getItem(ANALISES_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function salvarAnalises(obj) {
+  localStorage.setItem(ANALISES_KEY, JSON.stringify(obj));
+}
+
+function atualizarLista() {
+  const sel = document.getElementById('anLista');
+  const analises = carregarAnalises();
+  const nomes = Object.keys(analises).sort();
+  sel.innerHTML = '<option value="">— escolha uma análise salva —</option>' +
+    nomes.map(n => {
+      const dt = new Date(analises[n]._timestamp || 0);
+      const dtStr = dt.toLocaleDateString('pt-BR') + ' ' + dt.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+      return `<option value="${n}">${n} (${dtStr})</option>`;
+    }).join('');
+}
+
+function status(msg, cls) {
+  const el = document.getElementById('anStatus');
+  el.textContent = msg;
+  el.style.color = cls === 'ok' ? '#86efac' : cls === 'err' ? '#fca5a5' : '#fff';
+  setTimeout(() => { el.textContent = ''; }, 4000);
+}
+
+// Salvar
+document.getElementById('btnAnSalvar').addEventListener('click', () => {
+  const nomeInput = document.getElementById('anNome');
+  const nome = (nomeInput.value || '').trim();
+  if (!nome) { status('⚠️ Informe um nome', 'err'); nomeInput.focus(); return; }
+  const analises = carregarAnalises();
+  if (analises[nome] && !confirm(`Já existe uma análise chamada "${nome}". Sobrescrever?`)) return;
+  const estado = snapshotEstado();
+  estado._timestamp = Date.now();
+  analises[nome] = estado;
+  salvarAnalises(analises);
+  atualizarLista();
+  document.getElementById('anLista').value = nome;
+  nomeInput.value = '';
+  status(`✅ "${nome}" salvo (${Object.keys(analises).length} análises no total)`, 'ok');
+});
+
+// Carregar
+document.getElementById('btnAnCarregar').addEventListener('click', () => {
+  const sel = document.getElementById('anLista');
+  const nome = sel.value;
+  if (!nome) { status('⚠️ Escolha uma análise da lista', 'err'); return; }
+  const analises = carregarAnalises();
+  const estado = analises[nome];
+  if (!estado) { status('⚠️ Análise não encontrada', 'err'); return; }
+  aplicarEstado(estado);
+  status(`📂 "${nome}" carregada`, 'ok');
+});
+
+// Excluir
+document.getElementById('btnAnExcluir').addEventListener('click', () => {
+  const sel = document.getElementById('anLista');
+  const nome = sel.value;
+  if (!nome) { status('⚠️ Escolha uma análise da lista', 'err'); return; }
+  if (!confirm(`Excluir a análise "${nome}"? Esta ação não pode ser desfeita.`)) return;
+  const analises = carregarAnalises();
+  delete analises[nome];
+  salvarAnalises(analises);
+  atualizarLista();
+  status(`🗑️ "${nome}" excluída`, 'ok');
+});
+
+// Exportar JSON
+document.getElementById('btnAnExportar').addEventListener('click', () => {
+  const analises = carregarAnalises();
+  if (Object.keys(analises).length === 0) { status('⚠️ Nenhuma análise pra exportar', 'err'); return; }
+  const blob = new Blob([JSON.stringify(analises, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const dt = new Date().toISOString().slice(0, 10);
+  a.download = `analises_financiamento_${dt}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  status(`⬇️ ${Object.keys(analises).length} análises exportadas`, 'ok');
+});
+
+// Importar JSON
+document.getElementById('btnAnImportar').addEventListener('click', () => {
+  document.getElementById('anFile').click();
+});
+document.getElementById('anFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (typeof imported !== 'object' || Array.isArray(imported)) throw new Error('formato inválido');
+      const analises = carregarAnalises();
+      const novas = Object.keys(imported);
+      let conflitos = novas.filter(n => analises[n]);
+      if (conflitos.length > 0) {
+        if (!confirm(`${conflitos.length} análise(s) com nome existente serão sobrescritas: ${conflitos.join(', ')}. Continuar?`)) return;
+      }
+      Object.assign(analises, imported);
+      salvarAnalises(analises);
+      atualizarLista();
+      status(`⬆️ ${novas.length} análise(s) importada(s)`, 'ok');
+    } catch (err) {
+      status(`⚠️ Erro ao importar: ${err.message}`, 'err');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = ''; // reset pra permitir reimportar o mesmo arquivo
+});
+
+// Inicializa a lista
+atualizarLista();
+</script>
+</body>
+</html>
